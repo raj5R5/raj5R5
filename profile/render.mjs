@@ -1,8 +1,10 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { themes, escape, header, projectArt, projectCard, stack, history, activity, footer } from './cards.mjs';
+import { themes, escape, header, projectArt, projectCard, stack, history, overview, activity, footer } from './cards.mjs';
+import { summarize } from './stats.mjs';
 
 const profile = JSON.parse(await readFile('profile/config.json', 'utf8'));
 const snapshot = JSON.parse(await readFile('profile/activity.json', 'utf8'));
+const data = summarize(snapshot);
 const artwork = await Promise.all(profile.projects.map(project => projectArt(project, false)));
 const compactArt = await Promise.all(profile.projects.map(project => projectArt(project, true)));
 const output = 'profile/cards';
@@ -15,8 +17,10 @@ for (const [mode, theme] of Object.entries(themes)) {
     'stack-small': stack(profile, theme, true),
     about: history(profile, theme),
     'about-small': history(profile, theme, true),
-    activity: activity(snapshot, theme).svg,
-    'activity-small': activity(snapshot, theme, true).svg,
+    overview: overview(data, theme),
+    'overview-small': overview(data, theme, true),
+    activity: activity(data, theme),
+    'activity-small': activity(data, theme, true),
     footer: footer(theme)
   };
   profile.projects.forEach((project, i) => {
@@ -27,7 +31,7 @@ for (const [mode, theme] of Object.entries(themes)) {
     writeFile(`${output}/${name}-${mode}.svg`, svg)));
 }
 
-const responsive = new Set(['about', 'stack', 'activity', ...profile.projects.map(p => p.id)]);
+const responsive = new Set(['about', 'stack', 'overview', 'activity', ...profile.projects.map(p => p.id)]);
 function picture(name, alt, href) {
   const base = `${output}/${name}`;
   const small = responsive.has(name) ? `
@@ -53,9 +57,16 @@ for (const project of profile.projects) {
   const alt = `${project.alt}. ${project.stack}. ${project.description.join(' ')}`;
   blocks.push(picture(project.id, alt, Object.values(project.links)[0]), links(project.links));
 }
+blocks.push('<h2>Featured websites</h2>');
+for (const site of profile.websites) {
+  const source = `https://github.com/${profile.username}/${site.repo}`;
+  blocks.push(`<p><strong><a href="${escape(site.demo)}">${escape(site.name)} ↗</a></strong> &nbsp; · &nbsp; <a href="${escape(source)}">Source code</a><br>
+${escape(site.description)}</p>`);
+}
 blocks.push('<h2>About me</h2>', picture('about', profile.about.map(item => item[1]).join(' ')),
   picture('stack', profile.stack.join(', ')), '<h2>GitHub activity</h2>',
-  picture('activity', activity(snapshot, themes.dark).alt, `https://github.com/${profile.username}?tab=overview`),
+  picture('overview', data.summaryAlt),
+  picture('activity', data.streakAlt, `https://github.com/${profile.username}?tab=overview`),
   links(profile.links), picture('footer', 'flutter build complete'));
 const readme = blocks.join('\n\n') + '\n';
 await writeFile('README.md', readme);
@@ -73,8 +84,8 @@ nav{display:flex;align-items:center;justify-content:space-between;padding-block:
 button{border:1px solid var(--line);border-radius:8px;color:inherit;background:transparent;padding:8px 12px;font:inherit;cursor:pointer}
 main{border:1px solid var(--line);border-radius:8px;margin-bottom:48px}
 h2{font-size:24px;line-height:1.25;margin:24px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
-picture,img{display:block;width:100%} picture+picture{margin-top:16px}
-p{margin:10px 0 22px;line-height:2}a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+picture,img{display:block;width:100%} picture+picture,picture+div{margin-top:16px}
+p{margin:10px 0 22px}p[align]{line-height:2}a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
 @media(max-width:600px){main,nav{padding:12px}p{font-size:14px}h2{font-size:20px}}
 </style>
 <nav><strong>${escape(profile.username)} / README.md</strong><button type="button">Light preview</button></nav>

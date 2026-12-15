@@ -1,16 +1,24 @@
 {
   "username": "raj5R5",
   "name": "Raj",
-  "role": "Mobile App Developer",
+  "role": "Web & Mobile Developer",
   "stack": [
+    "MongoDB",
+    "Express",
+    "React",
+    "Node.js",
+    "HTML",
+    "CSS",
+    "JavaScript",
+    "Python",
+    "React Native",
     "Flutter",
     "Dart",
-    "React Native",
-    "JavaScript",
-    "Node.js",
-    "MongoDB",
     "Firebase",
-    "Git"
+    "C",
+    "C++",
+    "Git",
+    "GitHub"
   ],
   "projects": [
     {
@@ -57,14 +65,38 @@
       }
     }
   ],
+  "websites": [
+    {
+      "name": "Wanderlust",
+      "description": "Browse stays, publish property listings and write reviews. Built with Express, MongoDB and EJS.",
+      "demo": "https://airbnb-l7ld.onrender.com/listing",
+      "repo": "Airbnb"
+    },
+    {
+      "name": "Weather App",
+      "description": "Search by city for current temperature, humidity and wind speed using the OpenWeather API.",
+      "demo": "https://raj5r5.github.io/Weather-app/",
+      "repo": "Weather-app"
+    },
+    {
+      "name": "Smart To-Do",
+      "description": "Add, complete and delete tasks. The list stays in your browser between visits.",
+      "demo": "https://raj5r5.github.io/smart-todo-app/",
+      "repo": "smart-todo-app"
+    }
+  ],
   "about": [
     [
+      "web",
+      "I build full-stack websites with MERN."
+    ],
+    [
       "mobile",
-      "I build apps with Flutter and React Native."
+      "I build apps with React Native and Flutter."
     ],
     [
       "backend",
-      "I write REST APIs with Node.js and MongoDB."
+      "I write REST APIs with Express and Node.js."
     ],
     [
       "github",

@@ -144,7 +144,7 @@ export async function header(profile, t) {
   ${icon(icons.siGithub, 50, 32, 28, t.accent)}
   ${label(91, 54, '@' + profile.username, 22, t.muted, 500, mono)}
   ${wordmark(profile.name, t)}
-  ${label(50, 261, profile.role, 36, t.text, 700)}
+  ${label(50, 261, profile.role, 34, t.text, 700)}
   `);
 }
 
@@ -190,13 +190,16 @@ export function projectCard(project, art, t, compact) {
 }
 
 export function stack(profile, t, compact) {
-  const brands = { 'React Native': 'React', JavaScript: 'Javascript', 'Node.js': 'Nodedotjs', MongoDB: 'Mongodb' };
+  const brands = {
+    'React Native': 'React', JavaScript: 'Javascript', 'Node.js': 'Nodedotjs',
+    MongoDB: 'Mongodb', HTML: 'Html5', CSS: 'Css', 'C++': 'Cplusplus', GitHub: 'Github'
+  };
   const columns = compact ? 4 : 8;
   const width = compact ? 600 : 960;
   return card(t, 130 * Math.ceil(profile.stack.length / columns) + 16, profile.stack.map((name, i) => {
     const symbol = icons['si' + (brands[name] || name)];
     const x = 20 + width / columns * (i % columns + .5);
-    return `<g transform="translate(0 ${Math.floor(i/columns)*130})"><g class="flip" style="animation-delay:${i * 135}ms">
+    return `<g transform="translate(0 ${Math.floor(i/columns)*130})"><g class="flip" style="animation-delay:${i * 75}ms">
       ${icon(symbol, x-23, 30, 46, t.accent)}
       ${label(x, 112, name, compact ? 21 : 18, t.text, 600, 'text-anchor="middle"')}</g></g>`;
   }).join(''), width+40);
@@ -217,45 +220,101 @@ export function history(profile, t, compact) {
     <g class="branch">${rect(51, 94, 2, branch, t.accent)}</g>${rows}`, compact ? 640 : 1000);
 }
 
-export function activity(snapshot, t, compact) {
-  const { from, through, contributions } = snapshot;
-  const start = new Date(from);
-  start.setUTCDate(start.getUTCDate() - start.getUTCDay());
-  const days = 1 + (Date.parse(through) - start.getTime()) / 86400000;
-  const step = 918 / Math.ceil(days / 7);
-  let total = 0, active = 0, streak = 0, best = 0;
-  const cells = range(days, i => {
-    const date = new Date(start.getTime() + i * 86400000).toISOString().slice(0, 10);
-    if (date < from) return '';
-    const n = contributions[date] ?? 0;
-    total += n;
-    if (n) active++;
-    streak = n ? streak + 1 : 0;
-    best = Math.max(best, streak);
-    const level = [1, 3, 6, 10].filter(limit => n >= limit).length;
-    const x = (42 + Math.floor(i/7) * step).toFixed(1);
-    const y = 130 + (i % 7)*17;
-    const empty = rect(x, y, 14, 14, t.grid[0], 3);
-    if (!n) return empty;
-    return empty + `<g class="pixel" style="animation-delay:${i*3}ms">${rect(x, y, 14, 14, t.grid[level], 3)}</g>`;
-  });
-  const metrics = [[total, 'contributions'], [active, 'active days'], [best + ' days', 'longest streak']];
-  const stats = metrics.map(([n, name], i) => {
-    const x = 42 + 315*i;
-    return label(x, 61, n, compact ? 48 : 41, t.text, 700)
-      + label(x, 94, name, compact ? 32 : 22, t.muted);
+function towers(data, t) {
+  const max = Math.max(1, ...data.counts.map(([value]) => value));
+  const bars = data.counts.map(([value, title], i) => {
+    const x = 79 + i * 112;
+    const height = Math.ceil(10 * Math.log1p(value) / Math.log1p(max));
+    const blocks = range(height, j => {
+      const shade = t.grid[2 + Math.floor(j / 4)];
+      const row = range(4, k => rect(x - 29 + k * 15, 226 - j * 15, 12, 12, shade, 2));
+      return `<g class="pixel" style="animation-delay:${i * 120 + j * 80}ms">${row}</g>`;
+    });
+    const center = 'text-anchor="middle"';
+    return blocks + label(x, 228 - height*15, value, 25, t.text, 700, center)
+      + label(x, 268, title, 18, t.muted, 600, center);
   }).join('');
-  const format = date => new Date(date).toLocaleDateString('en-GB', {
-    timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric'
-  });
-  const legend = label(735, 288, 'Less', 19, t.muted)
-    + t.grid.map((c, i) => rect(790 + i*21, 274, 15, 15, c, 3)).join('')
-    + label(908, 288, 'More', 19, t.muted);
-  const dates = label(42, 296, format(from) + ' – ' + format(through), compact ? 29 : 20, t.muted, 500, mono);
-  return {
-    svg: card(t, 330, stats + cells + dates + (compact ? '' : legend)),
-    alt: `${total} contributions on ${active} days, longest streak of ${best} days, ${from} to ${through}`
-  };
+  return label(34, 44, 'GitHub stats', 29, t.text, 700) + bars
+    + label(34, 311, data.details, 19, t.muted, 500, mono);
+}
+
+function languageGrid(data, t) {
+  const palette = t === themes.dark
+    ? ['#4ce4f7', '#6d91ff', '#ffca63', '#b99bff', '#ff8270', '#84acba']
+    : ['#00849b', '#3658ce', '#c68005', '#8556ce', '#d94e38', '#688497'];
+  const title = label(32, 44, 'Languages', 29, t.text, 700);
+  if (!data.languages.length) return title + label(32, 163, 'No language data yet', 23, t.muted);
+  let index = 0;
+  const content = data.languages.map(({ name, percent }, i) => {
+    const squares = range(percent, () => {
+      const x = 32 + (index % 10)*21;
+      const y = 72 + Math.floor(index / 10)*21;
+      const delay = index * 12;
+      index++;
+      return `<g class="pixel" style="animation-delay:${delay}ms">${rect(x, y, 17, 17, palette[i], 3)}</g>`;
+    });
+    const y = 91 + i*35;
+    return squares + rect(262, y-15, 15, 15, palette[i], 3)
+      + label(287, y, name, 20, t.text, 500)
+      + label(466, y, percent + '%', 20, t.text, 600, mono + ' text-anchor="end"');
+  }).join('');
+  return title + content + label(32, 311, 'Public project code by size', 19, t.muted);
+}
+
+export function overview(data, t, compact) {
+  const divider = compact ? rect(32, 338, 436, 1, t.border) : rect(500, 32, 1, 274, t.border);
+  const position = compact ? '0 338' : '500 0';
+  return card(t, compact ? 676 : 338, towers(data, t) + divider
+    + `<g transform="translate(${position})">${languageGrid(data, t)}</g>`, compact ? 500 : 1000);
+}
+
+export function activity(data, t, compact) {
+  const { days, bestStart, bestEnd } = data;
+  const offset = new Date(days[0].date).getUTCDay();
+  const weeks = Math.ceil((days.length + offset) / 7);
+  const pitch = 918 / weeks;
+  const highlight = t === themes.dark ? '#ffc861' : '#b76600';
+  const cells = days.map(({ count }, i) => {
+    const x = (42 + Math.floor((i + offset)/7) * pitch).toFixed(1);
+    const y = ((i + offset) % 7)*17;
+    const empty = rect(x, y, 14, 14, t.grid[0], 3);
+    if (!count) return empty;
+    const level = [1, 3, 6, 10].filter(limit => count >= limit).length;
+    const base = `<g class="pixel" style="animation-delay:${i*3}ms">${rect(x, y, 14, 14, t.grid[level], 3)}</g>`;
+    if (i < bestStart || i > bestEnd) return empty + base;
+    const delay = 1500 + Math.round(900 * (i - bestStart) / (bestEnd - bestStart + 1));
+    return empty + base + `<g class="pixel streak" style="animation-delay:${delay}ms">${rect(x, y, 14, 14, highlight, 3)}</g>`;
+  }).join('');
+  const metrics = data.metrics.map(([value, title, dates], i) => {
+    const color = i === 2 ? highlight : t.text;
+    if (compact) {
+      const y = 56 + i * 81;
+      return label(32, y, value, 34, color, 700)
+        + label(202, y-8, title, 25, color, 600)
+        + label(202, y+23, dates, 22, t.muted);
+    }
+    const x = 42 + i * 315;
+    return label(x, 62, value, 40, color, 700)
+      + label(x, 98, title, 23, color, 600)
+      + label(x, 128, dates, 19, t.muted);
+  }).join('');
+  const graph = compact ? 'translate(0 278) scale(.64)' : 'translate(0 161)';
+  const key = rect(42, 305, 15, 15, highlight, 3)
+    + label(67, 319, 'Longest streak', 19, t.muted)
+    + label(735, 319, 'Less', 19, t.muted)
+    + t.grid.map((color, i) => rect(790 + i*21, 305, 15, 15, color, 3)).join('')
+    + label(908, 319, 'More', 19, t.muted);
+  // The gold overlay starts after the calendar and clears before the next cycle.
+  const animation = `<style>
+    @keyframes highlight {
+      0%,80%,100% {opacity:0;transform:scale(.4)}
+      3% {opacity:1;transform:scale(1.25)}
+      5%,75% {opacity:1;transform:scale(1)}
+    }
+    @media (prefers-reduced-motion:no-preference) { .streak {animation-name:highlight} }
+  </style>`;
+  return card(t, compact ? 386 : 350, animation + metrics +
+    `<g transform="${graph}">${cells}</g>` + (compact ? '' : key), compact ? 640 : 1000);
 }
 
 export function footer(t) {
