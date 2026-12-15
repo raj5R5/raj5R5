@@ -45,7 +45,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="profile/cards/activity-small-dark.svg">
   <source media="(max-width: 600px)" srcset="profile/cards/activity-small-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="profile/cards/activity-dark.svg">
-  <img src="profile/cards/activity-light.svg" width="100%" alt="106 contributions on 24 days, longest streak of 5 days, 2025-12-14 to 2026-12-15">
+  <img src="profile/cards/activity-light.svg" width="100%" alt="108 contributions on 25 days, longest streak of 5 days, 2025-12-14 to 2026-12-15">
 </picture></a>
 
 <p align="center"><a href="https://github.com/raj5R5">GitHub</a> &nbsp; · &nbsp; <a href="https://github.com/raj5R5?tab=repositories">Repositories</a></p>
