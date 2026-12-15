@@ -1,0 +1,224 @@
+import sharp from 'sharp';
+import * as icons from 'simple-icons';
+
+export const themes = {
+  dark: {
+    bg: '#08162b', border: '#1c3854', text: '#f1f8ff', muted: '#abc3dc',
+    accent: '#56e7ff', grid: ['#193352', '#1c6298', '#148cdb', '#16c4f2', '#76f6ff'],
+    hills: ['#164d81', '#113963', '#0b2342', '#061328']
+  },
+  light: {
+    bg: '#eff8ff', border: '#c5dfef', text: '#061d38', muted: '#3c5b78',
+    accent: '#006b9c', grid: ['#d4e8f8', '#95ceee', '#3da3e2', '#0879be', '#03497f'],
+    hills: ['#a0e6ff', '#6dc4f5', '#329de2', '#146aaf']
+  }
+};
+
+export const escape = value => String(value).replaceAll('&', '&amp;')
+  .replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const range = (count, draw) => Array.from({ length: count }, (_, i) => draw(i)).join('');
+const rect = (x, y, w, h, fill, radius = 0) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" rx="${radius}"/>`;
+const label = (x, y, text, size, color, weight = 500, extra = '') =>
+  `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${color}" ${extra}>${escape(text)}</text>`;
+const mono = 'font-family="ui-monospace, Menlo, Consolas, monospace"';
+const icon = (symbol, x, y, size, color) =>
+  `<path transform="translate(${x} ${y}) scale(${size / 24})" fill="${color}" d="${symbol.path}"/>`;
+
+function card(theme, height, body, width = 1000) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="Arial, Helvetica, sans-serif">
+<style>
+@keyframes appear { from {opacity:.08;transform:translateY(6px)} to {opacity:1;transform:translateY(0)} }
+@keyframes shine { 0%,80%,100% {opacity:1} 90% {opacity:.35} }
+@keyframes flip { from {opacity:0;transform:scaleX(.1)} to {opacity:1;transform:scaleX(1)} }
+@media (prefers-reduced-motion:no-preference) {
+  .in {animation:appear .55s ease-out backwards}
+  .star {animation:shine 7s ease-in-out infinite}
+  .flip {animation:flip .45s ease-out backwards;transform-box:fill-box;transform-origin:center}
+}
+</style>
+<defs><clipPath id="edge"><rect width="${width}" height="${height}" rx="24"/></clipPath></defs>
+<g clip-path="url(#edge)">${rect(0, 0, width, height, theme.bg)}${body}</g>
+<rect x=".75" y=".75" width="${width - 1.5}" height="${height - 1.5}" rx="24" stroke="${theme.border}" stroke-width="1.5" fill="none"/>
+</svg>\n`;
+}
+
+function landscape(t) {
+  const peaks = [
+    [300, 244, 221, 154, 194, 153, 116, 164, 129, 185, 134, 98, 151],
+    [319, 294, 250, 228, 190, 222, 172, 212, 188, 166, 209, 157, 127],
+    [330, 305, 287, 231, 266, 235, 220, 249, 224, 240, 187, 209, 174],
+    [350, 333, 310, 285, 276, 254, 283, 269, 292, 247, 261, 232, 215]
+  ];
+  return peaks.map((row, layer) => {
+    let path = 'M400 330';
+    for (let i = 0; i < 120; i++) {
+      const k = Math.floor(i / 10);
+      const y = row[k] + (row[k+1] - row[k]) * (i % 10) / 10 + 4 * Math.sin(i * 1.2 + layer);
+      path += `V${Math.round(y / 5) * 5}h5`;
+    }
+    return `<path fill="${t.hills[layer]}" d="${path}V330Z"/>`;
+  }).join('');
+}
+
+const letters = {
+  R: ['11110','10001','10001','11110','10100','10010','10001'],
+  A: ['01110','10001','10001','11111','10001','10001','10001'],
+  J: ['11111','00010','00010','00010','00010','10010','01100']
+};
+function wordmark(name, t) {
+  const chars = [...name.toUpperCase()];
+  if (chars.length > 5 || chars.some(c => !letters[c])) {
+    return label(48, 182, name, Math.min(100, 820 / chars.length), t.text, 800);
+  }
+  return chars.map((char, index) => letters[char].map((line, y) =>
+    [...line].map((bit, x) => {
+      if (bit === '0') return '';
+      const col = index * 6 + x;
+      return `<g class="in" style="animation-delay:${col * 32 + y * 12}ms">${rect(50+col*16, 86+y*16, 14, 14, 'url(#type)', 2)}</g>`;
+    }).join('')
+  ).join('')).join('') + `<g class="star">${rect(50+chars.length*96, 182, 48, 14, t.accent, 2)}</g>`;
+}
+
+export async function header(profile, t) {
+  // Sample the five-by-five identicon, then subdivide it into contribution tiles.
+  const pixels = await sharp('profile/images/avatar.png').resize(5, 5, { kernel: 'nearest' })
+    .removeAlpha().greyscale().raw().toBuffer();
+  const emblem = range(25, i => {
+    if (pixels[i] > 210) return '';
+    const x = i % 5, y = Math.floor(i / 5);
+    return `<g class="in" style="animation-delay:${(x + y) * 60}ms">${range(16, j => {
+      const px = 726 + x * 32 + (j % 4) * 8, py = 51 + y * 32 + Math.floor(j / 4) * 8;
+      return rect(px, py, 7, 7, 'url(#emblem)', 1.4);
+    })}</g>`;
+  });
+  const stars = range(82, i => {
+    const x = 385 + (i * 113) % 607, y = 14 + (i * i * 7 + i * 33) % 205;
+    if (x > 711 && x < 898 && y > 38) return '';
+    const size = i % 9 === 0 ? 5 : 2.5;
+    return `<g opacity="${.16 + (i % 5) * .13}"><g class="star" style="animation-delay:-${i % 7}s">${rect(x, y, size, size, t.accent)}</g></g>`;
+  });
+  return card(t, 310, `
+  <defs>
+    <linearGradient id="type" gradientUnits="userSpaceOnUse" x1="0" y1="86" x2="0" y2="207"><stop stop-color="${t.text}"/><stop offset="1" stop-color="${t.accent}"/></linearGradient>
+    <linearGradient id="emblem" gradientUnits="userSpaceOnUse" x1="0" y1="50" x2="0" y2="215"><stop stop-color="${t.accent}"/><stop offset="1" stop-color="#368cff"/></linearGradient>
+    <radialGradient id="sky"><stop stop-color="#099dfd" stop-opacity=".34"/><stop offset="1" stop-color="#099dfd" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="790" cy="164" rx="410" ry="310" fill="url(#sky)"/>
+  ${stars}<g transform="translate(50 0) scale(.95 1)">${landscape(t)}</g>${emblem}
+  ${icon(icons.siGithub, 50, 32, 28, t.accent)}
+  ${label(91, 54, '@' + profile.username, 22, t.muted, 500, mono)}
+  ${wordmark(profile.name, t)}
+  ${label(50, 261, profile.role, 36, t.text, 700)}
+  `);
+}
+
+async function asset(id, kind, width) {
+  const image = await sharp(`profile/images/${id}-${kind}.png`).resize({ width })
+    .jpeg({ quality: 90, mozjpeg: true }).toBuffer();
+  return 'data:image/jpeg;base64,' + image.toString('base64');
+}
+
+export async function projectArt(project, compact) {
+  const [logo, main, side] = await Promise.all([
+    asset(project.id, 'icon', 160), asset(project.id, 'main', 490), asset(project.id, 'side', 380)
+  ]);
+  function phone(src, x, y, w, tilt) {
+    return `<g transform="translate(${x} ${y}) rotate(${tilt} ${w/2} ${w})">
+    <rect x="-7" y="-7" width="${w+14}" height="${w*2+14}" fill="#05090f" stroke="#8393a5" stroke-width="2" rx="29"/>
+    <clipPath id="phone${w}"><rect width="${w}" height="${2*w}" rx="23"/></clipPath>
+    <image width="${w}" height="${w*2}" clip-path="url(#phone${w})" xlink:href="${src}"/></g>`;
+  }
+  return `<clipPath id="logo"><rect x="48" y="46" width="76" height="76" rx="18"/></clipPath>
+    <image x="48" y="46" width="76" height="76" clip-path="url(#logo)" xlink:href="${logo}"/>
+    ${compact ? phone(main, 389, 49, 208, -5) :
+      phone(side, 758, 91, 192, 8) + phone(main, 547, 40, 224, -5)}`;
+}
+
+export function projectCard(project, art, t, compact) {
+  const glow = project.id === 'muscledesk' ? '#187cd8' : '#725bfc';
+  const lines = compact ? project.mobileDescription : project.description;
+  const bottom = compact ? 368 : 296;
+  return card(t, bottom+54, `
+    <defs><radialGradient id="halo"><stop stop-color="${glow}" stop-opacity=".56"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="${compact ? 520 : 788}" cy="228" rx="390" ry="370" fill="url(#halo)"/>
+    ${art}
+    ${label(146, 99, project.name, compact ? 38 : 46, t.text, 700, 'letter-spacing="-1.6"')}
+    ${lines.map((line, i) => label(48, 182+i*36, line, 25, t.text)).join('')}
+    ${icon(project.id === 'muscledesk' ? icons.siFlutter : icons.siReact, 48, bottom-23, 29, t.accent)}
+    ${label(90, bottom, project.stack, 22, t.accent, 600, mono)}
+  `, compact ? 640 : 1000);
+}
+
+export function stack(profile, t, compact) {
+  const brands = { 'React Native': 'React', JavaScript: 'Javascript', 'Node.js': 'Nodedotjs', MongoDB: 'Mongodb' };
+  const columns = compact ? 4 : 8;
+  const width = compact ? 600 : 960;
+  return card(t, 130 * Math.ceil(profile.stack.length / columns) + 16, profile.stack.map((name, i) => {
+    const symbol = icons['si' + (brands[name] || name)];
+    const x = 20 + width / columns * (i % columns + .5);
+    return `<g transform="translate(0 ${Math.floor(i/columns)*130})"><g class="flip" style="animation-delay:${i * 80}ms">
+      ${icon(symbol, x-23, 30, 46, t.accent)}
+      ${label(x, 112, name, compact ? 21 : 18, t.text, 600, 'text-anchor="middle"')}</g></g>`;
+  }).join(''), width+40);
+}
+
+export function history(profile, t, compact) {
+  const spacing = compact ? 84 : 46;
+  const rows = profile.about.map(([topic, text], i) => {
+    const y = 101 + i * spacing;
+    return `<g class="in" style="animation-delay:${i*120}ms">
+    <circle cx="52" cy="${y-7}" r="7" fill="${t.bg}" stroke="${t.accent}" stroke-width="3"/>
+    ${label(80, y, topic, 22, t.accent, 600, mono)}
+    ${compact ? label(80, y+33, text, 24, t.text) : label(216, y, text, 24, t.text, 500, mono)}</g>`;
+  }).join('');
+  const branch = spacing * (profile.about.length-1);
+  return card(t, (compact ? 177 : 144) + branch, `
+    ${label(44, 51, '$ git log --oneline', 22, t.muted, 500, mono)}
+    ${rect(51, 94, 2, branch, t.accent)}${rows}`, compact ? 640 : 1000);
+}
+
+export function activity(snapshot, t, compact) {
+  const { from, through, contributions } = snapshot;
+  const start = new Date(from);
+  start.setUTCDate(start.getUTCDate() - start.getUTCDay());
+  const days = 1 + (Date.parse(through) - start.getTime()) / 86400000;
+  const step = 918 / Math.ceil(days / 7);
+  let total = 0, active = 0, streak = 0, best = 0;
+  const cells = range(days, i => {
+    const date = new Date(start.getTime() + i * 86400000).toISOString().slice(0, 10);
+    if (date < from) return '';
+    const n = contributions[date] ?? 0;
+    total += n;
+    if (n) active++;
+    streak = n ? streak + 1 : 0;
+    best = Math.max(best, streak);
+    const level = [1, 3, 6, 10].filter(limit => n >= limit).length;
+    const x = (42 + Math.floor(i/7) * step).toFixed(1);
+    const cell = rect(x, 130 + (i % 7)*17, 14, 14, t.grid[level], 3);
+    return n ? `<g class="in" style="animation-delay:${i*2}ms">${cell}</g>` : cell;
+  });
+  const metrics = [[total, 'contributions'], [active, 'active days'], [best + ' days', 'longest streak']];
+  const stats = metrics.map(([n, name], i) => {
+    const x = 42 + 315*i;
+    return label(x, 61, n, compact ? 48 : 41, t.text, 700)
+      + label(x, 94, name, compact ? 32 : 22, t.muted);
+  }).join('');
+  const format = date => new Date(date).toLocaleDateString('en-GB', {
+    timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric'
+  });
+  const legend = label(735, 288, 'Less', 19, t.muted)
+    + t.grid.map((c, i) => rect(790 + i*21, 274, 15, 15, c, 3)).join('')
+    + label(908, 288, 'More', 19, t.muted);
+  const dates = label(42, 296, format(from) + ' – ' + format(through), compact ? 29 : 20, t.muted, 500, mono);
+  return {
+    svg: card(t, 330, stats + cells + dates + (compact ? '' : legend)),
+    alt: `${total} contributions on ${active} days, longest streak of ${best} days, ${from} to ${through}`
+  };
+}
+
+export function footer(t) {
+  return card(t, 88, label(36, 52, '$ flutter build', 23, t.text, 600, mono)
+    + range(26, i => `<g class="in" style="animation-delay:${i*45}ms">${rect(300 + i*19, 36, 15, 16, t.grid[2+Math.floor(i/10)], 2)}</g>`)
+    + label(960, 52, '✓ Built', 23, t.accent, 600, mono + ' text-anchor="end"'));
+}

@@ -1,0 +1,78 @@
+{
+  "username": "raj5R5",
+  "name": "Raj",
+  "role": "Mobile App Developer",
+  "stack": [
+    "Flutter",
+    "Dart",
+    "React Native",
+    "JavaScript",
+    "Node.js",
+    "MongoDB",
+    "Firebase",
+    "Git"
+  ],
+  "projects": [
+    {
+      "id": "muscledesk",
+      "name": "MuscleDesk",
+      "stack": "Flutter  /  Dart",
+      "mobileDescription": [
+        "Gym owners track dues",
+        "and renewals. Members",
+        "scan a QR code to",
+        "check in."
+      ],
+      "description": [
+        "Gym owners track dues and renewals.",
+        "Members scan a QR code to check in."
+      ],
+      "alt": "MuscleDesk dashboard and membership plans",
+      "links": {
+        "Google Play": "https://play.google.com/store/apps/details?id=com.semgroup.gymmanagement",
+        "App Store": "https://apps.apple.com/in/app/muscledesk/id6841444247",
+        "App code": "https://github.com/raj5R5/gym_management_android",
+        "API": "https://github.com/raj5R5/gym_management_backend"
+      }
+    },
+    {
+      "id": "onexhib",
+      "name": "OneXhib",
+      "stack": "React Native",
+      "mobileDescription": [
+        "Find trade shows,",
+        "meet exhibitors and",
+        "carry your entry pass",
+        "offline."
+      ],
+      "description": [
+        "Find trade shows, meet exhibitors",
+        "and carry your entry pass offline."
+      ],
+      "alt": "OneXhib exhibition map and upcoming trade shows",
+      "links": {
+        "Google Play": "https://play.google.com/store/apps/details?id=com.onexhib",
+        "App Store": "https://apps.apple.com/us/app/onexhib/id6813043007",
+        "Website": "https://onexhib.com/get-app"
+      }
+    }
+  ],
+  "about": [
+    [
+      "mobile",
+      "I build apps with Flutter and React Native."
+    ],
+    [
+      "backend",
+      "I write REST APIs with Node.js and MongoDB."
+    ],
+    [
+      "github",
+      "I joined GitHub in February 2023."
+    ]
+  ],
+  "links": {
+    "GitHub": "https://github.com/raj5R5",
+    "Repositories": "https://github.com/raj5R5?tab=repositories"
+  }
+}
