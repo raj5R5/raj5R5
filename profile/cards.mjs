@@ -28,13 +28,44 @@ const icon = (symbol, x, y, size, color) =>
 function card(theme, height, body, width = 1000) {
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="Arial, Helvetica, sans-serif">
 <style>
-@keyframes appear { from {opacity:.08;transform:translateY(6px)} to {opacity:1;transform:translateY(0)} }
+@keyframes appear {
+  0%,90%,100% {opacity:0;transform:translateY(8px)}
+  5%,85% {opacity:1;transform:translateY(0)}
+}
+@keyframes pixel {
+  0%,90%,100% {opacity:0;transform:scale(.3)}
+  3% {opacity:1;transform:scale(1.12)}
+  5%,85% {opacity:1;transform:scale(1)}
+}
+@keyframes flip {
+  0%,90%,100% {opacity:0;transform:scaleX(.05)}
+  5%,85% {opacity:1;transform:scaleX(1)}
+}
+@keyframes draw {
+  0%,90%,100% {transform:scaleY(0)}
+  7%,85% {transform:scaleY(1)}
+}
+@keyframes lift {
+  0%,90%,100% {opacity:0;transform:translateY(56px)}
+  7%,85% {opacity:1;transform:translateY(0)}
+}
+@keyframes scatter {
+  0%,92%,100% {opacity:.65}
+  5%,85% {opacity:0}
+}
 @keyframes shine { 0%,80%,100% {opacity:1} 90% {opacity:.35} }
-@keyframes flip { from {opacity:0;transform:scaleX(.1)} to {opacity:1;transform:scaleX(1)} }
 @media (prefers-reduced-motion:no-preference) {
-  .in {animation:appear .55s ease-out backwards}
+  .in,.pixel,.flip,.branch,.phone {
+    animation:appear 12s ease-in-out infinite backwards;
+    transform-box:fill-box;
+    transform-origin:center;
+  }
+  .pixel {animation-name:pixel}
+  .flip {animation-name:flip}
+  .branch {animation-name:draw;transform-origin:top}
+  .phone {animation-name:lift}
+  .scatter {animation:scatter 12s ease-in-out infinite backwards}
   .star {animation:shine 7s ease-in-out infinite}
-  .flip {animation:flip .45s ease-out backwards;transform-box:fill-box;transform-origin:center}
 }
 </style>
 <defs><clipPath id="edge"><rect width="${width}" height="${height}" rx="24"/></clipPath></defs>
@@ -73,9 +104,13 @@ function wordmark(name, t) {
   }
   return chars.map((char, index) => letters[char].map((line, y) =>
     [...line].map((bit, x) => {
-      if (bit === '0') return '';
       const col = index * 6 + x;
-      return `<g class="in" style="animation-delay:${col * 32 + y * 12}ms">${rect(50+col*16, 86+y*16, 14, 14, 'url(#type)', 2)}</g>`;
+      const delay = col * 55 + y * 16;
+      if (bit === '0') {
+        const shade = (col * 13 + y * 7 + col * y) % 5;
+        return `<g class="scatter" opacity="0" style="animation-delay:${delay}ms">${rect(50+col*16, 86+y*16, 14, 14, t.grid[shade], 2)}</g>`;
+      }
+      return `<g class="pixel" style="animation-delay:${delay}ms">${rect(50+col*16, 86+y*16, 14, 14, 'url(#type)', 2)}</g>`;
     }).join('')
   ).join('')).join('') + `<g class="star">${rect(50+chars.length*96, 182, 48, 14, t.accent, 2)}</g>`;
 }
@@ -87,7 +122,7 @@ export async function header(profile, t) {
   const emblem = range(25, i => {
     if (pixels[i] > 210) return '';
     const x = i % 5, y = Math.floor(i / 5);
-    return `<g class="in" style="animation-delay:${(x + y) * 60}ms">${range(16, j => {
+    return `<g class="pixel" style="animation-delay:${(x + y) * 115}ms">${range(16, j => {
       const px = 726 + x * 32 + (j % 4) * 8, py = 51 + y * 32 + Math.floor(j / 4) * 8;
       return rect(px, py, 7, 7, 'url(#emblem)', 1.4);
     })}</g>`;
@@ -123,16 +158,20 @@ export async function projectArt(project, compact) {
   const [logo, main, side] = await Promise.all([
     asset(project.id, 'icon', 160), asset(project.id, 'main', 490), asset(project.id, 'side', 380)
   ]);
-  function phone(src, x, y, w, tilt) {
-    return `<g transform="translate(${x} ${y}) rotate(${tilt} ${w/2} ${w})">
+  function phone(src, x, y, w, tilt, delay) {
+    return `<g class="phone" style="animation-delay:${delay}ms">
+    <g transform="translate(${x} ${y}) rotate(${tilt} ${w/2} ${w})">
     <rect x="-7" y="-7" width="${w+14}" height="${w*2+14}" fill="#05090f" stroke="#8393a5" stroke-width="2" rx="29"/>
     <clipPath id="phone${w}"><rect width="${w}" height="${2*w}" rx="23"/></clipPath>
-    <image width="${w}" height="${w*2}" clip-path="url(#phone${w})" xlink:href="${src}"/></g>`;
+    <image width="${w}" height="${w*2}" clip-path="url(#phone${w})" xlink:href="${src}"/></g></g>`;
   }
+  const delay = project.id === 'muscledesk' ? 0 : 550;
   return `<clipPath id="logo"><rect x="48" y="46" width="76" height="76" rx="18"/></clipPath>
-    <image x="48" y="46" width="76" height="76" clip-path="url(#logo)" xlink:href="${logo}"/>
-    ${compact ? phone(main, 389, 49, 208, -5) :
-      phone(side, 758, 91, 192, 8) + phone(main, 547, 40, 224, -5)}`;
+    <g class="flip" style="animation-delay:${delay}ms">
+      <image x="48" y="46" width="76" height="76" clip-path="url(#logo)" xlink:href="${logo}"/>
+    </g>
+    ${compact ? phone(main, 389, 49, 208, -5, delay+220) :
+      phone(side, 758, 91, 192, 8, delay+160) + phone(main, 547, 40, 224, -5, delay+410)}`;
 }
 
 export function projectCard(project, art, t, compact) {
@@ -157,7 +196,7 @@ export function stack(profile, t, compact) {
   return card(t, 130 * Math.ceil(profile.stack.length / columns) + 16, profile.stack.map((name, i) => {
     const symbol = icons['si' + (brands[name] || name)];
     const x = 20 + width / columns * (i % columns + .5);
-    return `<g transform="translate(0 ${Math.floor(i/columns)*130})"><g class="flip" style="animation-delay:${i * 80}ms">
+    return `<g transform="translate(0 ${Math.floor(i/columns)*130})"><g class="flip" style="animation-delay:${i * 135}ms">
       ${icon(symbol, x-23, 30, 46, t.accent)}
       ${label(x, 112, name, compact ? 21 : 18, t.text, 600, 'text-anchor="middle"')}</g></g>`;
   }).join(''), width+40);
@@ -167,7 +206,7 @@ export function history(profile, t, compact) {
   const spacing = compact ? 84 : 46;
   const rows = profile.about.map(([topic, text], i) => {
     const y = 101 + i * spacing;
-    return `<g class="in" style="animation-delay:${i*120}ms">
+    return `<g class="in" style="animation-delay:${i*350}ms">
     <circle cx="52" cy="${y-7}" r="7" fill="${t.bg}" stroke="${t.accent}" stroke-width="3"/>
     ${label(80, y, topic, 22, t.accent, 600, mono)}
     ${compact ? label(80, y+33, text, 24, t.text) : label(216, y, text, 24, t.text, 500, mono)}</g>`;
@@ -175,7 +214,7 @@ export function history(profile, t, compact) {
   const branch = spacing * (profile.about.length-1);
   return card(t, (compact ? 177 : 144) + branch, `
     ${label(44, 51, '$ git log --oneline', 22, t.muted, 500, mono)}
-    ${rect(51, 94, 2, branch, t.accent)}${rows}`, compact ? 640 : 1000);
+    <g class="branch">${rect(51, 94, 2, branch, t.accent)}</g>${rows}`, compact ? 640 : 1000);
 }
 
 export function activity(snapshot, t, compact) {
@@ -195,8 +234,10 @@ export function activity(snapshot, t, compact) {
     best = Math.max(best, streak);
     const level = [1, 3, 6, 10].filter(limit => n >= limit).length;
     const x = (42 + Math.floor(i/7) * step).toFixed(1);
-    const cell = rect(x, 130 + (i % 7)*17, 14, 14, t.grid[level], 3);
-    return n ? `<g class="in" style="animation-delay:${i*2}ms">${cell}</g>` : cell;
+    const y = 130 + (i % 7)*17;
+    const empty = rect(x, y, 14, 14, t.grid[0], 3);
+    if (!n) return empty;
+    return empty + `<g class="pixel" style="animation-delay:${i*3}ms">${rect(x, y, 14, 14, t.grid[level], 3)}</g>`;
   });
   const metrics = [[total, 'contributions'], [active, 'active days'], [best + ' days', 'longest streak']];
   const stats = metrics.map(([n, name], i) => {
@@ -219,6 +260,6 @@ export function activity(snapshot, t, compact) {
 
 export function footer(t) {
   return card(t, 88, label(36, 52, '$ flutter build', 23, t.text, 600, mono)
-    + range(26, i => `<g class="in" style="animation-delay:${i*45}ms">${rect(300 + i*19, 36, 15, 16, t.grid[2+Math.floor(i/10)], 2)}</g>`)
-    + label(960, 52, '✓ Built', 23, t.accent, 600, mono + ' text-anchor="end"'));
+    + range(26, i => `<g class="pixel" style="animation-delay:${i*45}ms">${rect(300 + i*19, 36, 15, 16, t.grid[2+Math.floor(i/10)], 2)}</g>`)
+    + `<g class="in" style="animation-delay:1300ms">${label(960, 52, '✓ Built', 23, t.accent, 600, mono + ' text-anchor="end"')}</g>`);
 }

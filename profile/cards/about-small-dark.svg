@@ -1,24 +1,55 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="345" viewBox="0 0 640 345" font-family="Arial, Helvetica, sans-serif">
 <style>
-@keyframes appear { from {opacity:.08;transform:translateY(6px)} to {opacity:1;transform:translateY(0)} }
+@keyframes appear {
+  0%,90%,100% {opacity:0;transform:translateY(8px)}
+  5%,85% {opacity:1;transform:translateY(0)}
+}
+@keyframes pixel {
+  0%,90%,100% {opacity:0;transform:scale(.3)}
+  3% {opacity:1;transform:scale(1.12)}
+  5%,85% {opacity:1;transform:scale(1)}
+}
+@keyframes flip {
+  0%,90%,100% {opacity:0;transform:scaleX(.05)}
+  5%,85% {opacity:1;transform:scaleX(1)}
+}
+@keyframes draw {
+  0%,90%,100% {transform:scaleY(0)}
+  7%,85% {transform:scaleY(1)}
+}
+@keyframes lift {
+  0%,90%,100% {opacity:0;transform:translateY(56px)}
+  7%,85% {opacity:1;transform:translateY(0)}
+}
+@keyframes scatter {
+  0%,92%,100% {opacity:.65}
+  5%,85% {opacity:0}
+}
 @keyframes shine { 0%,80%,100% {opacity:1} 90% {opacity:.35} }
-@keyframes flip { from {opacity:0;transform:scaleX(.1)} to {opacity:1;transform:scaleX(1)} }
 @media (prefers-reduced-motion:no-preference) {
-  .in {animation:appear .55s ease-out backwards}
+  .in,.pixel,.flip,.branch,.phone {
+    animation:appear 12s ease-in-out infinite backwards;
+    transform-box:fill-box;
+    transform-origin:center;
+  }
+  .pixel {animation-name:pixel}
+  .flip {animation-name:flip}
+  .branch {animation-name:draw;transform-origin:top}
+  .phone {animation-name:lift}
+  .scatter {animation:scatter 12s ease-in-out infinite backwards}
   .star {animation:shine 7s ease-in-out infinite}
-  .flip {animation:flip .45s ease-out backwards;transform-box:fill-box;transform-origin:center}
 }
 </style>
 <defs><clipPath id="edge"><rect width="640" height="345" rx="24"/></clipPath></defs>
 <g clip-path="url(#edge)"><rect x="0" y="0" width="640" height="345" fill="#08162b" rx="0"/>
     <text x="44" y="51" font-size="22" font-weight="500" fill="#abc3dc" font-family="ui-monospace, Menlo, Consolas, monospace">$ git log --oneline</text>
-    <rect x="51" y="94" width="2" height="168" fill="#56e7ff" rx="0"/><g class="in" style="animation-delay:0ms">
+    <g class="branch"><rect x="51" y="94" width="2" height="168" fill="#56e7ff" rx="0"/></g><g class="in" style="animation-delay:0ms">
     <circle cx="52" cy="94" r="7" fill="#08162b" stroke="#56e7ff" stroke-width="3"/>
     <text x="80" y="101" font-size="22" font-weight="600" fill="#56e7ff" font-family="ui-monospace, Menlo, Consolas, monospace">mobile</text>
-    <text x="80" y="134" font-size="24" font-weight="500" fill="#f1f8ff" >I build apps with Flutter and React Native.</text></g><g class="in" style="animation-delay:120ms">
+    <text x="80" y="134" font-size="24" font-weight="500" fill="#f1f8ff" >I build apps with Flutter and React Native.</text></g><g class="in" style="animation-delay:350ms">
     <circle cx="52" cy="178" r="7" fill="#08162b" stroke="#56e7ff" stroke-width="3"/>
     <text x="80" y="185" font-size="22" font-weight="600" fill="#56e7ff" font-family="ui-monospace, Menlo, Consolas, monospace">backend</text>
-    <text x="80" y="218" font-size="24" font-weight="500" fill="#f1f8ff" >I write REST APIs with Node.js and MongoDB.</text></g><g class="in" style="animation-delay:240ms">
+    <text x="80" y="218" font-size="24" font-weight="500" fill="#f1f8ff" >I write REST APIs with Node.js and MongoDB.</text></g><g class="in" style="animation-delay:700ms">
     <circle cx="52" cy="262" r="7" fill="#08162b" stroke="#56e7ff" stroke-width="3"/>
     <text x="80" y="269" font-size="22" font-weight="600" fill="#56e7ff" font-family="ui-monospace, Menlo, Consolas, monospace">github</text>
     <text x="80" y="302" font-size="24" font-weight="500" fill="#f1f8ff" >I joined GitHub in February 2023.</text></g></g>
