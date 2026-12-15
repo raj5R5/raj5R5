@@ -37,7 +37,8 @@ function picture(name, alt, href) {
   <source media="(prefers-color-scheme: dark)" srcset="${base}-dark.svg">
   <img src="${base}-light.svg" width="100%" alt="${escape(alt)}">
 </picture>`;
-  return href ? `<a href="${escape(href)}">${img}</a>` : img;
+  // Start a block of raw HTML so GitHub keeps the sources and image inside the link.
+  return href ? `<div>\n<a href="${escape(href)}">\n${img}\n</a>\n</div>` : img;
 }
 function links(entries) {
   return `<p align="center">${Object.entries(entries).map(([title, url]) =>
