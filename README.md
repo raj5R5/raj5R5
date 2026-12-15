@@ -64,7 +64,7 @@ Add, complete and delete tasks. The list stays in your browser between visits.</
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="profile/cards/overview-small-dark.svg">
   <source media="(max-width: 600px)" srcset="profile/cards/overview-small-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="profile/cards/overview-dark.svg">
-  <img src="profile/cards/overview-light.svg" width="100%" alt="102 Commits, 25 Active days, 13 Repos, 15 Languages. 0 PRs  ·  0 issues  ·  0 stars. Public project code by size: Python 41%, Dart 37%, JavaScript 13%, TypeScript 5%, HTML 2%, Other 2%.">
+  <img src="profile/cards/overview-light.svg" width="100%" alt="103 Commits, 25 Active days, 13 Repos, 15 Languages. 0 PRs  ·  0 issues  ·  0 stars. Public project code by size: Python 41%, Dart 37%, JavaScript 13%, TypeScript 5%, HTML 2%, Other 2%.">
 </picture>
 
 <div>
@@ -73,7 +73,7 @@ Add, complete and delete tasks. The list stays in your browser between visits.</
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="profile/cards/activity-small-dark.svg">
   <source media="(max-width: 600px)" srcset="profile/cards/activity-small-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="profile/cards/activity-dark.svg">
-  <img src="profile/cards/activity-light.svg" width="100%" alt="Contributions: 111 (Past year). Current streak: 1 day (15 Dec 2026). Longest streak: 5 days (15 Sept – 19 Sept 2026)">
+  <img src="profile/cards/activity-light.svg" width="100%" alt="Contributions: 112 (Past year). Current streak: 1 day (15 Dec 2026). Longest streak: 5 days (15 Sept – 19 Sept 2026)">
 </picture>
 </a>
 </div>
