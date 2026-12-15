@@ -55,7 +55,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="profile/cards/activity-small-dark.svg">
   <source media="(max-width: 600px)" srcset="profile/cards/activity-small-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="profile/cards/activity-dark.svg">
-  <img src="profile/cards/activity-light.svg" width="100%" alt="109 contributions on 25 days, longest streak of 5 days, 2025-12-14 to 2026-12-15">
+  <img src="profile/cards/activity-light.svg" width="100%" alt="110 contributions on 25 days, longest streak of 5 days, 2025-12-14 to 2026-12-15">
 </picture>
 </a>
 </div>
