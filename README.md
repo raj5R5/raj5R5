@@ -73,7 +73,7 @@ Add, complete and delete tasks. The list stays in your browser between visits.</
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="profile/cards/activity-small-dark.svg">
   <source media="(max-width: 600px)" srcset="profile/cards/activity-small-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="profile/cards/activity-dark.svg">
-  <img src="profile/cards/activity-light.svg" width="100%" alt="Contributions: 112 (Past year). Current streak: 1 day (15 Dec 2026). Longest streak: 5 days (15 Sept – 19 Sept 2026)">
+  <img src="profile/cards/activity-light.svg" width="100%" alt="Contributions: 112 (Past year). Current streak: 0 days (No active streak). Longest streak: 5 days (15 Sept – 19 Sept 2026)">
 </picture>
 </a>
 </div>
